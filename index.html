@@ -219,12 +219,15 @@ textarea:focus,input:focus{outline:none;border-color:#6b6860}
 
 /* низ */
 .act{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 26%)}
-.act div{max-width:524px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.act div{max-width:524px;margin:0 auto;display:flex;gap:10px}
+.act #main,.act #film{flex:1 1 0;min-width:0}
+.act #main.sec{flex:none;padding:0 16px;background:var(--panel);color:var(--text);font-size:1rem}
+#film{background:var(--rec);color:#fff;font-size:1.08rem}
 .act button{height:56px;border-radius:14px;font-weight:700}
 #main{background:var(--rec);color:#fff;font-size:1.08rem}
 #main.is{background:var(--panel);color:var(--text)}
-#next{padding:0 20px;background:var(--panel);color:var(--text)}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 36px);background:var(--text);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:.92rem;font-weight:500;line-height:1.3;box-shadow:0 12px 34px -8px #000}
+#next{padding:0 16px;background:var(--panel);color:var(--text)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 36px);background:var(--text);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:.92rem;font-weight:500;line-height:1.3;box-shadow:0 12px 34px -8px #000}
 .toast button{font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:28px;flex:none}
 
 .empty{padding:40px 0;text-align:left}
@@ -242,10 +245,49 @@ textarea:focus,input:focus{outline:none;border-color:#6b6860}
 .player .btns button,.player .btns a{height:48px;padding:0 20px;border-radius:12px;background:var(--panel);color:var(--text);font-weight:500;display:grid;place-items:center;text-decoration:none}
 .player .btns .x{background:var(--text);color:var(--bg);font-weight:700}
 
+/* камера: текст біля самого об'єктива, рядок для читання завжди вгорі, щоб погляд лишався в камері */
+.incam{overflow:hidden}
+.cam{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:start center;padding-top:env(safe-area-inset-top);user-select:none;-webkit-user-select:none}
+.cam .box{position:relative;overflow:hidden;background:#0f0f11;width:min(100vw,calc((100vh - env(safe-area-inset-top))*9/16));width:min(100vw,calc((100dvh - env(safe-area-inset-top))*9/16));aspect-ratio:9/16}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#camv{transform:scaleX(-1);opacity:0;transition:opacity .4s}
+.cam.live #camv{opacity:1}
+#camout{background:#000;object-fit:contain}
+.cam[data-s=wait] .box::after{content:attr(data-w);position:absolute;inset:auto 0 45%;text-align:center;color:#bdb9b0}
+.pr{position:absolute;left:0;right:0;top:0;height:46%;overflow:hidden;touch-action:none;cursor:grab;background:linear-gradient(180deg,rgba(0,0,0,.74) 0,rgba(0,0,0,.6) 58%,transparent)}
+.pr div{position:absolute;left:0;right:0;top:0;padding:0 26px;will-change:transform;font:700 var(--fs,28px)/1.3 var(--body);text-align:center;text-wrap:pretty;text-shadow:0 1px 10px rgba(0,0,0,.65)}
+.pr p{margin:0 0 .5em}
+.pr{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,#000 44px,#000 68%,transparent);mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,#000 44px,#000 68%,transparent)}
+.mk{position:absolute;left:8px;top:0;width:0;border-left:9px solid var(--rec);border-top:6px solid transparent;border-bottom:6px solid transparent;pointer-events:none}
+.cam .cnt{position:absolute;inset:46% 0 auto;text-align:center;font:900 9rem/1 var(--display);text-shadow:0 6px 40px #000;pointer-events:none}
+.cam .low{position:absolute;left:0;right:0;bottom:0;padding:70px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(0,0,0,.72) 45%);display:grid;gap:14px;justify-items:center;text-align:center}
+.cam .low p{margin:0;font-size:.9rem;line-height:1.4;max-width:320px;text-wrap:balance}
+.cam .set{display:flex;gap:10px}
+.cam .set div{display:flex;align-items:center;background:rgba(20,20,22,.72);border-radius:999px;font-size:.84rem}
+.cam .set button{width:44px;height:44px;font-size:1.25rem;line-height:1}
+.cam .set span{min-width:56px}
+.cam .shut{width:76px;height:76px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
+.cam .shut::before{content:"";width:58px;height:58px;border-radius:50%;background:var(--rec);transition:width .2s,height .2s,border-radius .2s}
+.cam[data-s=rec] .shut::before,.cam[data-s=count] .shut::before{width:28px;height:28px;border-radius:6px}
+.cam .x{position:absolute;left:10px;bottom:calc(32px + env(safe-area-inset-bottom));min-height:44px;padding:0 12px;font-weight:500}
+.cam .tm{display:flex;align-items:center;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.cam .tm::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rec);animation:blink 1.4s ease-in-out infinite}
+.cam .msg{position:absolute;inset:0;padding:0 24px;display:flex;flex-direction:column;justify-content:center;background:var(--bg)}
+.cam .msg h1{margin-bottom:12px}
+.cam .msg p{color:#bdb9b0;margin:0 0 22px}
+.cam .msg .cta{margin-bottom:10px;display:grid;place-items:center}
+.cam .two{background:var(--panel)}
+.cam .fin2{position:absolute;left:0;right:0;top:0;padding:14px 14px 60px;background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.6) 60%,transparent);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cam .fin2 .cta{height:52px;font-size:1rem}
+.cam .fin2 .wide{grid-column:1/-1}
+.cam .fin2 p{grid-column:1/-1;margin:0;font-size:.84rem;line-height:1.4;text-align:center}
+.cam:not([data-s=ready]):not([data-s=count]):not([data-s=rec]) .low,.cam:not([data-s=ready]):not([data-s=count]):not([data-s=rec]) .pr,.cam:not([data-s=ready]):not([data-s=count]):not([data-s=rec]) .mk,
+.cam:not([data-s=ready]) .set,.cam:not([data-s=ready]) .tip,.cam:not([data-s=ready]) .x,.cam:not([data-s=rec]) .tm,.cam:not([data-s=count]) .cnt,.cam:not([data-s=view]) .fin2,.cam:not([data-s=view]) #camout{display:none}
+
 @media (max-height:690px){ /* низькі екрани: кнопки збоку щільніше, щоб не лізли на підпис */
   .side{gap:9px}.side i{width:42px;height:42px}.side .get i{width:50px;height:50px}.side button{gap:3px}.side .hit span{margin-top:3px}
 }
-@media (max-width:350px){.seg button{font-size:.88rem}.lead .num{font-size:5rem}}
+@media (max-width:350px){.act div{gap:7px}.act #main.sec,#next{padding:0 10px;font-size:.92rem}#film{font-size:1rem}.seg button{font-size:.88rem}.lead .num{font-size:5rem}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -269,7 +311,7 @@ textarea:focus,input:focus{outline:none;border-color:#6b6860}
   <div class="tv" id="tv"><div id="ytp"></div></div>
 </div>
 
-<footer class="act" id="act" hidden><div><button id="main" type="button"></button><button id="next" type="button">Далі →</button></div></footer>
+<footer class="act" id="act" hidden><div><button id="film" type="button">● Знімати</button><button id="main" type="button"></button><button id="next" type="button">Далі →</button></div></footer>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <div class="player" id="player" role="dialog" aria-label="Оригінал" hidden>
@@ -277,6 +319,27 @@ textarea:focus,input:focus{outline:none;border-color:#6b6860}
   <div class="btns">
     <button class="x" id="close" type="button">Закрити</button>
     <a id="yt" href="#" target="_blank" rel="noopener">Відкрити в YouTube</a>
+  </div>
+</div>
+
+<div class="cam" id="cam" role="dialog" aria-label="Камера з текстом" hidden>
+  <div class="box" id="cambox">
+    <video id="camv" muted playsinline autoplay></video>
+    <div class="pr" id="pr"><div id="prt"></div></div><i class="mk" id="mk"></i>
+    <div class="cnt" id="cnt"></div>
+    <div class="low">
+      <p class="tip">Текст іде, поки ти говориш. Замовк — чекає. Збився — торкнись тексту, і фраза почнеться спочатку.</p>
+      <div class="set">
+        <div><button type="button" data-cam="slow" aria-label="Повільніше">−</button><span id="cspd"></span><button type="button" data-cam="fast" aria-label="Швидше">+</button></div>
+        <div><button type="button" data-cam="less" aria-label="Менший текст">−</button><span>літери</span><button type="button" data-cam="more" aria-label="Більший текст">+</button></div>
+      </div>
+      <div class="tm" id="ctm">0:00</div>
+      <button class="shut" id="shut" type="button" data-cam="shut" aria-label="Почати запис"></button>
+      <button class="x" type="button" data-cam="close">Закрити</button>
+    </div>
+    <video id="camout" playsinline controls preload="auto"></video>
+    <div class="fin2" id="fin2"></div>
+    <div class="msg" id="cmsg" hidden></div>
   </div>
 </div>
 
@@ -684,12 +747,13 @@ function Store(ls, cloud, now, wait) {
       var d = on('done', id), inBank = it.kind !== 'feed' || on('taken', id);
       m.textContent = !inBank ? '+ Беру в банк' : d ? 'Знято ✓ · скасувати' : 'Зняв ✓'; m.classList.toggle('is', inBank && d);
       m.dataset.do = !inBank ? 'take' : 'done';
+      var f = inBank && !d && it.say.length > 0; $('film').hidden = !f; m.classList.toggle('sec', f);
     }
     var c = $('c-x'); if (c) { c.value = safe(function () { return ls.getItem('sufler_draft'); }) || ''; draft(); }
     tgBack(); bar();
   }
   function tgBack() { // кнопка «Назад» у Телеграмі: з картки, з плеєра або зі стрічки, відкритої з сітки
-    if (inTg && tg.BackButton && atLeast('6.1')) safe(function () { !$('player').hidden || open || V === 'feed' && mode === 'reel' && R.grid ? tg.BackButton.show() : tg.BackButton.hide(); });
+    if (inTg && tg.BackButton && atLeast('6.1')) safe(function () { !$('cam').hidden || !$('player').hidden || open || V === 'feed' && mode === 'reel' && R.grid ? tg.BackButton.show() : tg.BackButton.hide(); });
   }
   function tabs() { [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.setAttribute('aria-selected', String(b.dataset.v === V)); }); }
   var jump = function (y) { window.scrollTo(0, y || 0); };
@@ -834,10 +898,197 @@ function Store(ls, cloud, now, wait) {
   $('player').onclick = function (e) { if (e.target === this) closePlayer(); };
   $('yt').onclick = function (e) { if (inTg && tg.openLink) { e.preventDefault(); tg.openLink(this.href); } };
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('cam').hidden) return camBack();
     if (e.key === 'Escape' && !$('player').hidden) closePlayer();
     if (!$('reel').hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); $('roll').scrollBy({ top: (e.key === 'ArrowDown' ? 1 : -1) * $('reel').clientHeight, behavior: 'smooth' }); }
   });
-  if (inTg && tg.BackButton) safe(function () { tg.BackButton.onClick(function () { !$('player').hidden ? closePlayer() : open ? back() : R.grid && !$('reel').hidden && DO.grid(); }); });
+  if (inTg && tg.BackButton) safe(function () { tg.BackButton.onClick(function () { !$('cam').hidden ? camBack() : !$('player').hidden ? closePlayer() : open ? back() : R.grid && !$('reel').hidden && DO.grid(); }); });
+
+  /* ---------- камера з текстом ---------- */
+  var C = { n: 0, pos: 0, max: 0, wps: 3, fs: 0, hold: false, saved: true };
+  C.wps = +safe(function () { return ls.getItem('sufler_wps'); }) || 3;
+  C.fs = +safe(function () { return ls.getItem('sufler_fs'); }) || 28;
+  var camS = function (s) { $('cam').dataset.s = s; $('shut').setAttribute('aria-label', s === 'ready' ? 'Почати запис' : 'Зупинити запис'); $('cmsg').hidden = s !== 'msg'; };
+  var camIs = function (s) { return !$('cam').hidden && $('cam').dataset.s === s; };
+  function camMsg(h, p, buttons) { camOff(); $('cmsg').innerHTML = '<h1>' + h + '</h1><p>' + p + '</p>' + buttons + '<button class="cta two" type="button" data-cam="close">Закрити</button>'; camS('msg'); }
+  var inBrowser = '<button class="cta" type="button" data-cam="browser">Відкрити в браузері</button>';
+  function canShare() { return !!safe(function () { return matchMedia('(pointer:coarse)').matches && navigator.canShare({ files: [new File(['x'], 'x.mp4', { type: 'video/mp4' })] }); }); }
+
+  function camOpen(id) {
+    var it = item(id); if (!it || !it.say.length) return;
+    C.id = id; C.saved = true; $('cam').hidden = false; document.body.classList.add('incam'); guardClose(true); tgBack();
+    $('prt').innerHTML = it.say.map(function (p) { // кожне речення окремо: до його початку повертає дотик
+      return '<p>' + (p.match(/[^.!?…]+(?:[.!?…]+["»”’)]*|$)\s*/g) || [p]).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</p>';
+    }).join('');
+    C.words = it.say.join(' ').split(/\s+/).length; C.pos = 0;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) return camMsg('Камера не відкрилась', inTg ? 'Телеграм тут не дає камери. У браузері «Суфлер» знімає, ключ треба вставити один раз.' : 'Цей браузер не вміє записувати відео. Відкрий «Суфлер» у Сафарі або Хромі.', inTg ? inBrowser : '');
+    if (inTg && !canShare()) return camMsg('Тут не збережеться', 'Телеграм не дасть зберегти готове відео на телефон. Знімай у браузері, ключ треба вставити один раз.', inBrowser); // краще сказати до запису, ніж після
+    C.ctx = safe(function () { return new (window.AudioContext || window.webkitAudioContext)(); }); if (C.ctx) safe(function () { C.ctx.resume(); }); // лише з дотику
+    camLive();
+  }
+  function camLive() {
+    var n = ++C.n; $('cambox').dataset.w = 'Вмикаю камеру…'; camS('wait'); C.pos = 0; $('cam').classList.remove('live');
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, // саме «лежачі» числа: на айфоні з ними кадр стає сторч
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+    }).then(function (st) {
+      if (n !== C.n) return st.getTracks().forEach(function (t) { t.stop(); });
+      C.st = st; var v = $('camv'); v.srcObject = st; v.muted = true; safe(function () { v.play().catch(function () {}); });
+      st.getTracks().forEach(function (t) { t.addEventListener('ended', function () { if (n === C.n && camIs('rec')) camStop(); }); });
+      C.an = null; if (C.ctx) safe(function () { C.src = C.ctx.createMediaStreamSource(st); C.an = C.ctx.createAnalyser(); C.an.fftSize = 1024; C.src.connect(C.an); C.buf = new Float32Array(1024); });
+      awake(); return first(v, n).then(function () {
+        if (n !== C.n) return;
+        $('cam').classList.add('live'); return probe(n);
+      }).then(function () { if (n !== C.n) return; camS('ready'); camFit(); cancelAnimationFrame(C.raf); C.last = 0; C.raf = requestAnimationFrame(tick); });
+    }).catch(function (e) {
+      if (n !== C.n) return;
+      var no = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      camMsg(no ? 'Камера закрита' : 'Камера не відповідає', no ? (inTg ? 'Телеграм не пустив до камери. Дозволь йому камеру й мікрофон у налаштуваннях телефону або знімай у браузері.' : 'Дозволь цій сторінці камеру й мікрофон у налаштуваннях браузера і спробуй ще раз.') : 'Можливо, її зайняв інший застосунок. Закрий його і спробуй ще раз.', '<button class="cta" type="button" data-cam="retry">Спробувати ще раз</button>' + (inTg ? inBrowser : ''));
+    });
+  }
+  function first(v, n) { // розміри кадру на айфоні стають правильними лише за пів секунди після старту
+    return new Promise(function (ok, no) {
+      var t0 = Date.now(), t = setInterval(function () {
+        if (n !== C.n) { clearInterval(t); ok(); }
+        else if (v.videoWidth && v.readyState >= 2 && Date.now() - t0 > 700) { clearInterval(t); ok(); }
+        else if (Date.now() - t0 > 9000) { clearInterval(t); no(new Error('порожній кадр')); }
+      }, 60);
+    });
+  }
+  var KINDS = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+  function recorder(st) {
+    var k = KINDS.filter(function (m) { return safe(function () { return MediaRecorder.isTypeSupported(m); }); })[0];
+    return safe(function () { return new MediaRecorder(st, { mimeType: k, videoBitsPerSecond: 12e6, audioBitsPerSecond: 192e3 }); }) || new MediaRecorder(st);
+  }
+  // Частина айфонів пише фронтальну камеру боком. Тому спершу секундна проба: якщо лягла набік, пишемо через полотно.
+  function probe(n) {
+    var v = $('camv'), w = v.videoWidth, h = v.videoHeight, key = navigator.userAgent + '|' + w + 'x' + h;
+    if (Math.abs(w / h - 9 / 16) > .02) { C.raw = false; return Promise.resolve(); } // широка камера ноутбука: теж полотно, вирізаємо середину
+    var was = safe(function () { return JSON.parse(ls.getItem('sufler_cam')); });
+    if (was && was[0] === key) { C.raw = was[1]; return Promise.resolve(); }
+    return new Promise(function (ok) {
+      var over = false, end = function (up, sure) { if (over) return; over = true; C.raw = up; if (sure) safe(function () { ls.setItem('sufler_cam', JSON.stringify([key, up])); }); ok(); };
+      setTimeout(function () { end(false); }, 5000);
+      var rec = safe(function () { return recorder(new MediaStream(C.st.getVideoTracks())); }), parts = []; if (!rec) return end(false);
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = function () {
+        var t = document.createElement('video'), u = URL.createObjectURL(new Blob(parts, { type: rec.mimeType })), bye = function () { URL.revokeObjectURL(u); };
+        t.muted = true; t.playsInline = true; t.preload = 'auto';
+        t.onloadeddata = function () { end(t.videoHeight > t.videoWidth, true); bye(); }; t.onerror = function () { end(false); bye(); };
+        t.src = u; t.load();
+      };
+      rec.start(); setTimeout(function () { safe(function () { rec.stop(); }); }, 900);
+    });
+  }
+  function canvasStream() {
+    var v = $('camv'), c = document.createElement('canvas'), g, vw = v.videoWidth, vh = v.videoHeight;
+    if (!c.captureStream) return null;
+    var sw = Math.min(vw, vh * 9 / 16), sh = sw * 16 / 9, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+    c.width = Math.round(sw / 2) * 2; c.height = Math.round(sh / 2) * 2; g = c.getContext('2d', { alpha: false });
+    var live = true, draw = function () { if (!live) return; g.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw); };
+    draw(); C.undraw = function () { live = false; };
+    var out = c.captureStream(30); C.st.getAudioTracks().forEach(function (t) { out.addTrack(t); }); C.can = out; return out;
+  }
+
+  /* текст: рухається, поки чути голос */
+  function camFit() {
+    var part = C.max ? C.pos / C.max : 0, t = $('prt'); $('cambox').style.setProperty('--fs', C.fs + 'px');
+    C.y = 46; C.line = C.fs * 1.3; $('mk').style.top = C.y + C.line / 2 - 6 + 'px';
+    var last = t.lastElementChild; C.h = last.offsetTop + last.offsetHeight; C.max = Math.max(0, C.h - C.line); C.pos = Math.min(part * C.max, C.max);
+    $('cspd').textContent = 'темп ' + Math.round(C.wps / 3 * 10); place();
+  }
+  var place = function () { $('prt').style.transform = 'translate3d(0,' + (C.y - C.pos) + 'px,0)'; };
+  function voice(now) {
+    if (!C.an || !C.ctx || C.ctx.state !== 'running') return true; // нема чим слухати — їдемо рівно
+    C.an.getFloatTimeDomainData(C.buf); var s = 0; for (var i = 0; i < 1024; i++) s += C.buf[i] * C.buf[i]; s = Math.sqrt(s / 1024);
+    C.quiet = Math.max(.0008, Math.min(s, (C.quiet || .004) * 1.004)); // тиша цієї кімнати: швидко вниз, повільно вгору
+    if (s > Math.max(C.quiet * 3, .006)) { C.said = now; C.heard = true; }
+    return now - (C.said || -1e9) < 420 || !C.heard && now - C.t0 > 5000; // мікрофон зовсім тихий — не лишаємо людину без тексту
+  }
+  function tick(now) {
+    if ($('cam').hidden || !(camIs('ready') || camIs('count') || camIs('rec'))) return;
+    C.raf = requestAnimationFrame(tick);
+    var dt = Math.min(.1, (now - (C.last || now)) / 1000); C.last = now; var say = voice(now);
+    if (!camIs('rec')) return;
+    if (say && !C.hold && C.pos < C.max) { C.pos = Math.min(C.max, C.pos + C.h / C.words * C.wps * dt); place(); }
+    var s = Math.floor((now - C.t0) / 1000); $('ctm').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + (C.pos >= C.max ? ' · секунда тиші, і стоп' : '');
+    if (s >= 300) camStop();
+  }
+  function phrase() { // на початок фрази; якщо вже там — на попередню
+    var a = [].map.call($('prt').querySelectorAll('span'), function (e) { var q = e.getClientRects()[0]; return q ? q.top - $('prt').getBoundingClientRect().top - (C.line - q.height) / 2 : 0; });
+    var to = 0; a.forEach(function (y) { if (y < C.pos - C.line * .4) to = y; }); C.pos = Math.max(0, Math.min(to, C.max)); C.said = 0; place();
+  }
+  (function () {
+    var y0, p0, t0, far, el = $('pr');
+    el.addEventListener('pointerdown', function (e) { y0 = e.clientY; p0 = C.pos; t0 = Date.now(); far = false; C.hold = true; safe(function () { el.setPointerCapture(e.pointerId); }); });
+    el.addEventListener('pointermove', function (e) { if (!C.hold) return; var d = e.clientY - y0; if (Math.abs(d) > 8) far = true; if (far) { C.pos = Math.max(0, Math.min(C.max, p0 - d)); place(); } });
+    var up = function (e) { if (!C.hold) return; C.hold = false; if (e.type === 'pointerup' && !far && Date.now() - t0 < 500) phrase(); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  })();
+
+  /* запис */
+  function camCount() {
+    var k = 3, n = C.n; C.pos = 0; place(); camS('count'); $('cnt').textContent = k; buzz(); clearInterval(C.cd);
+    C.cd = setInterval(function () { if (n !== C.n || !camIs('count')) return clearInterval(C.cd); if (--k) { $('cnt').textContent = k; buzz(); } else { clearInterval(C.cd); camRec(); } }, 800);
+  }
+  function camRec() {
+    var n = C.n, parts = [], st = (!C.raw && canvasStream()) || C.st, rec = safe(function () { return recorder(st); });
+    if (!rec) return camMsg('Запис не почався', 'Цей браузер не дав записати відео. Спробуй у Сафарі або Хромі.', '');
+    C.rec = rec;
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+    rec.onstop = function () { if (n === C.n) camView(new Blob(parts, { type: (rec.mimeType || 'video/mp4').split(';')[0] })); };
+    rec.onerror = function () { camStop(); };
+    if (safe(function () { rec.start(); return true; }) !== true) return camMsg('Запис не почався', 'Закрий камеру і спробуй ще раз.', '');
+    C.t0 = performance.now(); C.heard = false; C.said = 0; C.saved = false; $('ctm').textContent = '0:00'; camS('rec');
+  }
+  function camStop() { if (!camIs('rec')) return; $('cambox').dataset.w = 'Готую відео…'; camS('wait'); safe(function () { if (C.rec.state !== 'inactive') C.rec.stop(); }); }
+  function camOff() { // відпускає камеру: інакше айфон грає готове відео тихо, через розмовний динамік
+    C.n++; clearInterval(C.cd); cancelAnimationFrame(C.raf); if (C.undraw) C.undraw(); C.undraw = null;
+    if (C.rec && C.rec.state !== 'inactive') safe(function () { C.rec.stop(); }); C.rec = null;
+    [C.st, C.can].forEach(function (s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); }); C.st = C.can = null; $('camv').srcObject = null;
+    if (C.src) safe(function () { C.src.disconnect(); }); C.src = C.an = null; $('cam').classList.remove('live');
+    if (C.lock) safe(function () { C.lock.release(); }); C.lock = null;
+  }
+  function awake() { var n = C.n; safe(function () { navigator.wakeLock.request('screen').then(function (l) { if (n === C.n) C.lock = l; else l.release(); }, function () {}); }); }
+  function camView(blob) {
+    camOff();
+    if (blob.size < 2000) { C.saved = true; return camMsg('Порожній запис', 'Відео не записалось. Спробуй ще раз.', '<button class="cta" type="button" data-cam="retry">Ще дубль</button>'); }
+    var name = item(C.id).title.replace(/[\/\\:*?"<>|]+/g, '').trim() || 'Рілс';
+    C.file = new File([blob], name + (/webm/.test(blob.type) ? '.webm' : '.mp4'), { type: blob.type });
+    C.url = URL.createObjectURL(C.file); $('camout').src = C.url; camFin(); camS('view');
+  }
+  function camFin() {
+    var sh = canShare(); $('fin2').innerHTML = C.saved
+      ? '<button class="cta wide" type="button" data-cam="done">Зняв ✓ Далі</button><button class="cta two" type="button" data-cam="again">Ще дубль</button><button class="cta two" type="button" data-cam="save">Зберегти ще раз</button>'
+      : '<button class="cta wide" type="button" data-cam="save">Зберегти відео</button><button class="cta two" type="button" data-cam="again">Ще дубль</button><button class="cta two" type="button" data-cam="close">Закрити</button>' + (sh ? '<p>Відкриється меню телефону: «Зберегти відео» покладе у Фото, або надішли одразу в Google Диск</p>' : '');
+  }
+  function camSave() {
+    var ok = function () { C.saved = true; $('toast').hidden = true; camFin(); };
+    if (canShare()) return navigator.share({ files: [C.file] }).then(ok, function (e) { if (e && e.name !== 'AbortError') toast('Не вийшло зберегти. Натисни ще раз'); });
+    var a = document.createElement('a'); a.href = C.url; a.download = C.file.name; document.body.appendChild(a); a.click(); a.remove(); ok(); toast('Відео в «Завантаженнях»');
+  }
+  function camDrop() { $('camout').pause(); $('camout').removeAttribute('src'); safe(function () { $('camout').load(); }); if (C.url) URL.revokeObjectURL(C.url); C.url = C.file = null; C.saved = true; }
+  function camClose() { camOff(); camDrop(); if (C.ctx) safe(function () { C.ctx.close(); }); C.ctx = null; $('cam').hidden = true; $('toast').hidden = true; document.body.classList.remove('incam'); guardClose(false); tgBack(); }
+  function camBack() { camIs('rec') ? camStop() : CAM.close(); }
+  var CAM = {
+    shut: function () { if (camIs('ready')) camCount(); else if (camIs('count')) { clearInterval(C.cd); camS('ready'); } else camStop(); },
+    slow: function () { pace(-.3); }, fast: function () { pace(.3); }, less: function () { size(-2); }, more: function () { size(2); },
+    save: camSave, retry: function () { camLive(); },
+    again: function () { var go = function () { camDrop(); camLive(); }; C.saved ? go() : toast('Цей дубль не збережено', 'Зняти ще', go); },
+    close: function () { C.saved ? camClose() : toast('Відео ще не збережено', 'Закрити без нього', camClose); },
+    done: function () { var id = C.id; camClose(); if (!on('done', id)) toggleDone(id); },
+    browser: function () { openLink(location.origin + location.pathname); }
+  };
+  function pace(d) { C.wps = Math.max(1.5, Math.min(6, Math.round((C.wps + d) * 10) / 10)); safe(function () { ls.setItem('sufler_wps', C.wps); }); camFit(); }
+  function size(d) { C.fs = Math.max(20, Math.min(44, C.fs + d)); safe(function () { ls.setItem('sufler_fs', C.fs); }); camFit(); }
+  $('cam').addEventListener('click', function (e) { var b = e.target.closest('[data-cam]'); if (b) CAM[b.dataset.cam](); });
+  $('film').onclick = function () { camOpen(shown()); };
+  window.addEventListener('resize', function () { if (camIs('ready') || camIs('rec')) camFit(); });
+  document.addEventListener('visibilitychange', function () { // дзвінок чи згорнутий застосунок: дубль не губиться, зупиняємось і показуємо, що є
+    if (document.hidden) { if (camIs('rec')) camStop(); else if (camIs('count')) CAM.shut(); }
+    else if (camIs('ready') && C.st) { if (C.st.getTracks().some(function (t) { return t.readyState === 'ended'; })) { camOff(); camLive(); } else { awake(); if (C.ctx) safe(function () { C.ctx.resume(); }); } }
+  });
+  window.addEventListener('beforeunload', function (e) { if (!C.saved) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- вхід ---------- */
   var b64 = function (s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
