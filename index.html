@@ -162,7 +162,7 @@ textarea:focus,input:focus{outline:none;border-color:#6b6860}
 .amb.on{opacity:1}
 .roll{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .roll::-webkit-scrollbar{display:none}
-.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:10px 0 0 10px}
+.slide{position:relative;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;padding:10px 0 0 10px}
 .cover{position:relative;display:block;width:var(--w);height:var(--h);border-radius:16px;overflow:hidden;background:#000}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--rec);display:grid;place-items:center;opacity:0;transform:scale(.7);transition:opacity .16s,transform .16s}
@@ -616,12 +616,13 @@ function Store(ls, cloud, now, wait) {
       '<button type="button" data-do="grid"><i>' + SVG.grid + '</i>усі</button></div>' +
       '<div class="cap"><h2>' + tie(c.title) + '</h2><p>' + esc(c.who) + (hot ? ' · ' + views(c.views) + ' · ' + day(c.date) : ' · ' + month(c.date)) + '</p></div></section>';
   }
+  var tall = function () { var s = $('roll').firstElementChild; return s ? s.getBoundingClientRect().height : 0; }; // точна висота одного відео в стрічці: від неї рахуємо, котре зараз на екрані
   function fit() { // відео якнайбільше, але так, щоб збоку стали кнопки, а знизу підпис
     var r = $('reel'); if (r.hidden) return;
     r.style.top = Math.round($('tabs').getBoundingClientRect().bottom) + 'px';
     var W = r.clientWidth, H = r.clientHeight, h = Math.floor(Math.min(H - 124, (W - 84) * 16 / 9));
     r.style.setProperty('--h', h + 'px'); r.style.setProperty('--w', Math.round(h * 9 / 16) + 'px');
-    if (R.at >= 0) $('roll').scrollTop = R.at * H;
+    if (R.at >= 0) $('roll').scrollTop = R.at * tall();
   }
   function reelOpen(ids, id) {
     if (!ids && !$('reel').hidden && R.at >= 0) return sync(); // уже тут: відео не смикаємо
@@ -632,7 +633,7 @@ function Store(ls, cloud, now, wait) {
     }
     document.body.classList.add('inreel'); $('reel').hidden = false; sync(); fit();
     var i = id ? R.ids.indexOf(id) : Math.max(R.at, 0); R.at = -1;
-    $('roll').scrollTop = i * $('reel').clientHeight; tune(i);
+    $('roll').scrollTop = i * tall(); tune(i);
   }
   function got(b, t) { b.setAttribute('aria-pressed', String(t)); b.setAttribute('aria-label', t ? 'Прибрати з банку' : 'Взяти в банк'); b.lastChild.textContent = t ? 'у банку' : 'в банк'; }
   function sync() { [].forEach.call($('roll').querySelectorAll('.get'), function (b) { got(b, on('taken', b.closest('[data-id]').dataset.id)); }); }
@@ -690,7 +691,7 @@ function Store(ls, cloud, now, wait) {
     document.head.appendChild(s);
   }
   $('roll').addEventListener('scroll', function () {
-    var H = $('reel').clientHeight, y = $('roll').scrollTop; if (!H || $('reel').hidden) return;
+    var H = tall(), y = $('roll').scrollTop; if (!H || $('reel').hidden) return;
     if (R.at >= 0 && Math.abs(y - R.at * H) > 6) $('tv').classList.remove('on'); // обкладинка їде за пальцем, плеєр ховається
     var i = Math.round(y / H); if (i !== R.at) tune(i);
     clearTimeout(R.back); R.back = setTimeout(function () { if (!R.paused && safe(function () { return R.yt.getPlayerState() === 1 && R.yt.getVideoData().video_id === R.ids[R.at]; })) $('tv').classList.add('on'); }, 120);
