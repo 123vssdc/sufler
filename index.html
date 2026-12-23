@@ -564,7 +564,7 @@ function Store(ls, cloud, now, wait) {
     if (!ids && !$('reel').hidden && R.at >= 0) return sync(); // уже тут: відео не смикаємо
     if (ids) {
       R.ids = ids; R.at = -1;
-      $('roll').innerHTML = ids.map(slide).join('') + '<section class="slide fin"><h1>Годі гортати</h1><p>Ти додивився все, що залетіло. Нові відео підтягую двічі на тиждень.</p><button class="cta" type="button" data-do="shootnow">Час знімати</button><button class="cta two" type="button" data-do="again">Гортати спочатку</button></section>' +
+      $('roll').innerHTML = ids.map(slide).join('') + '<section class="slide fin"><h1>Годі гортати</h1><p>Ти додивився все, що залетіло. Нові з’являться з наступним оновленням.</p><button class="cta" type="button" data-do="shootnow">Час знімати</button><button class="cta two" type="button" data-do="again">Гортати спочатку</button></section>' +
         (seen().length ? '' : '<div class="nudge" id="nudge">↑ гортай угору</div>');
     }
     document.body.classList.add('inreel'); $('reel').hidden = false; sync(); fit();
